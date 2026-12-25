@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+models/*
+!models/.gitkeep
+mlruns/
+mlartifacts/
+.ipynb_checkpoints/
+.pytest_cache/
+reports/*.html
