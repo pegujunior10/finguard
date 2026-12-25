@@ -99,6 +99,10 @@ real fraud, out of 15 frauds in that slice.
 with large trees made LightGBM collapse to PR-AUC 0.002. No weighting with small,
 regularised trees and early stopping gave 0.814. See `configs/config.yaml`.
 
+Key findings from the notebooks: 23% of frauds are exactly 1.00 EUR (card testing); hours
+01–05 hold 5.7% of transactions but 24% of frauds; the 17 missed frauds look legitimate on
+every strong feature, so catching them needs per-card history.
+
 ### IEEE-CIS dataset
 
 To do: switch `fraud.dataset` to `ieee`, so the per-card velocity features are used.
@@ -106,6 +110,7 @@ To do: switch `fraud.dataset` to `ieee`, so the per-card velocity features are u
 ## Milestones
 
 - [x] ULB pipeline running end to end (data, training, API, replay, dashboard)
+- [x] EDA, imbalance and SHAP notebooks on ULB (`notebooks/01`, `03`, `04`)
 - [ ] Weeks 1–2: data downloaded, EDA notebooks
 - [ ] Weeks 3–4: baselines, feature engineering
 - [ ] Weeks 5–6: LightGBM/XGBoost tuning, imbalance experiments
