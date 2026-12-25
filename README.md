@@ -28,6 +28,12 @@ pytest                       # unit tests should pass before you download any da
 
 On Mac or Linux, activate with `source .venv/bin/activate`.
 
+## Windows note
+
+If you see `DLL load failed ... An Application Control policy has blocked this file`, Windows
+Smart App Control is blocking a package build it doesn't know yet. `requirements.txt` pins
+scikit-learn below 1.10 for this reason. Keep the virtual environment inside the project folder.
+
 ## Get the data
 
 1. Create a Kaggle API token (kaggle.com → Settings → Create New Token) and save `kaggle.json`
@@ -36,7 +42,8 @@ On Mac or Linux, activate with `source .venv/bin/activate`.
 3. Download:
 
 ```powershell
-python -m finguard.data.download ulb            # 150 MB, quick start
+python -m finguard.data.download ulb            # 150 MB, quick start (or no Kaggle account needed:
+#   curl -L -o data/raw/ulb/creditcard.csv https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv)
 python -m finguard.data.download ieee home_credit
 ```
 
@@ -48,7 +55,7 @@ python -m finguard.models.train_fraud
 python -m finguard.data.prepare credit
 python -m finguard.models.train_credit
 
-uvicorn finguard.api.main:app --reload --port 8000   # API docs at http://localhost:8000/docs
+uvicorn finguard.api.main:app --reload --port 8000   # API docs at http://127.0.0.1:8000/docs
 python -m finguard.simulator.replay --rate 5         # in a second terminal
 streamlit run dashboard/app.py                       # in a third terminal
 mlflow ui                                            # compare experiment runs
@@ -75,15 +82,30 @@ Start with `fraud.dataset: ulb` to get the whole pipeline working end to end. Th
 
 ## Results
 
-Fill this in as you go: baseline vs LightGBM, with SMOTE vs class weights.
+### ULB dataset (first run, 25 Dec 2026)
 
-| Model | PR-AUC | Recall @ 1% FPR | Cost saved (₹) |
-| --- | --- | --- | --- |
-| Logistic regression | | | |
-| LightGBM | | | |
+Time-based split: the first 80% of the two days trains the models and the last 20% (56,962
+transactions, 75 frauds) tests them. Costs are in EUR, with a false alarm costing 50.
+
+| Model | PR-AUC | ROC-AUC | Recall @ 1% FPR | Threshold | Cost saved (EUR) |
+| --- | --- | --- | --- | --- | --- |
+| Logistic regression (class-weighted) | 0.763 | 0.987 | 0.880 | 0.99 | 1,794 of 7,729 |
+| LightGBM (266 trees, early stopping) | **0.814** | 0.987 | **0.893** | 0.18 | **4,892** of 7,729 |
+
+Live replay of the first 10,000 test transactions through the API: 14 flagged, 13 of them
+real fraud, out of 15 frauds in that slice.
+
+**Finding on class imbalance.** Weighting fraud cases by the full class ratio (about 580 to 1)
+with large trees made LightGBM collapse to PR-AUC 0.002. No weighting with small,
+regularised trees and early stopping gave 0.814. See `configs/config.yaml`.
+
+### IEEE-CIS dataset
+
+To do: switch `fraud.dataset` to `ieee`, so the per-card velocity features are used.
 
 ## Milestones
 
+- [x] ULB pipeline running end to end (data, training, API, replay, dashboard)
 - [ ] Weeks 1–2: data downloaded, EDA notebooks
 - [ ] Weeks 3–4: baselines, feature engineering
 - [ ] Weeks 5–6: LightGBM/XGBoost tuning, imbalance experiments

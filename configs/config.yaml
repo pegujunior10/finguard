@@ -2,18 +2,26 @@
 fraud:
   dataset: ulb            # ulb (quick start) or ieee (full project)
   test_fraction: 0.2      # last 20% of time goes to the test set
-  review_cost: 50         # cost (INR) of one false alarm reviewed by an analyst
+  currency: EUR           # currency of the dataset's amounts (ULB: EUR, IEEE-CIS: USD)
+  review_cost: 50         # cost of one false alarm reviewed by an analyst, in that currency
   max_fpr: 0.01           # report recall at this false-positive rate
 credit:
   dataset: home_credit
   test_fraction: 0.2
   sensitive_features: [CODE_GENDER, AGE_BAND]
 lightgbm:
-  n_estimators: 600
-  learning_rate: 0.05
-  num_leaves: 63
+  # Tuned on ULB: heavy class weights (scale_pos_weight ~580) with large trees overfit the
+  # few hundred fraud cases (PR-AUC 0.002). Small trees + early stopping work far better.
+  n_estimators: 2000        # upper limit; early stopping picks the real number
+  learning_rate: 0.02
+  num_leaves: 31
+  min_child_samples: 50
   subsample: 0.8
   colsample_bytree: 0.8
+  reg_lambda: 1.0
+  early_stopping_rounds: 100
+  validation_fraction: 0.15 # last 15% of the training period, used only for early stopping
+  scale_pos_weight: 1.0     # try sqrt(neg/pos) as an experiment; 1.0 was best on ULB
 mlflow:
   experiment: finguard
 paths:

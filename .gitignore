@@ -13,3 +13,5 @@ mlartifacts/
 .ipynb_checkpoints/
 .pytest_cache/
 reports/*.html
+mlflow.db
+*.egg-info/

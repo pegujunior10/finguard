@@ -25,3 +25,11 @@ def load_bundle(path: Path) -> dict:
 
 def write_report(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def lgbm_params(cfg: dict) -> tuple[dict, int, float]:
+    """Split the lightgbm config into model params, early-stopping rounds and validation share."""
+    params = dict(cfg["lightgbm"])
+    rounds = params.pop("early_stopping_rounds")
+    val_frac = params.pop("validation_fraction")
+    return {**params, "subsample_freq": 1, "verbose": -1}, rounds, val_frac

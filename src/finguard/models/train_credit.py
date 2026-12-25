@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from finguard.config import load_config
 from finguard.evaluation import metrics as M
 from finguard.evaluation.fairness import fairness_report
-from finguard.models.common import save_bundle, write_report
+from finguard.models.common import lgbm_params, save_bundle, write_report
 
 # Protected attributes are never model inputs; they are used only to audit fairness.
 EXCLUDE = {"label", "SK_ID_CURR", "CODE_GENDER", "AGE_BAND", "DAYS_BIRTH"}
@@ -47,8 +47,11 @@ def main() -> None:
         results.append(r)
 
     with mlflow.start_run(run_name="credit_lightgbm"):
-        model = lgb.LGBMClassifier(**cfg["lightgbm"], subsample_freq=1, verbose=-1)
-        model.fit(Xtr, ytr)
+        params, rounds, val_frac = lgbm_params(cfg)
+        fit, val = train_test_split(train, test_size=val_frac, stratify=train["label"], random_state=42)
+        model = lgb.LGBMClassifier(**params)
+        model.fit(fit[features], fit["label"], eval_set=[(val[features], val["label"])],
+                  eval_metric="auc", callbacks=[lgb.early_stopping(rounds, verbose=False)])
         p = model.predict_proba(Xte)[:, 1]
         r = scores("lightgbm", yte, p)
         mlflow.log_metrics({k: v for k, v in r.items() if k != "model"})

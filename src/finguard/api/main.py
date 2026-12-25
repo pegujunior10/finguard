@@ -1,7 +1,7 @@
 """Scoring API.
 
 Run:   uvicorn finguard.api.main:app --reload --port 8000
-Docs:  http://localhost:8000/docs
+Docs:  http://127.0.0.1:8000/docs  (use 127.0.0.1: on Windows "localhost" adds ~2 s per request)
 """
 from __future__ import annotations
 

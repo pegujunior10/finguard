@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "model": "logreg_baseline",
+      "pr_auc": 0.7632100494660216,
+      "roc_auc": 0.9872225054347508,
+      "recall_at_fpr_0.01": 0.88,
+      "best_threshold": 0.99,
+      "total_cost": 5935.48,
+      "cost_if_no_model": 7729.26,
+      "cost_saved": 1793.7800000000007
+    },
+    {
+      "model": "lightgbm",
+      "pr_auc": 0.8134835366899402,
+      "roc_auc": 0.9870269130029709,
+      "recall_at_fpr_0.01": 0.8933333333333333,
+      "best_threshold": 0.18000000000000002,
+      "total_cost": 2837.27,
+      "cost_if_no_model": 7729.26,
+      "cost_saved": 4891.99,
+      "trees": 266
+    }
+  ]
+}

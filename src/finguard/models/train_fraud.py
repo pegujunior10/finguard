@@ -16,7 +16,7 @@ from sklearn.impute import SimpleImputer
 from finguard.config import load_config
 from finguard.evaluation import metrics as M
 from finguard.features.fraud_features import build_features
-from finguard.models.common import save_bundle, time_split, write_report
+from finguard.models.common import lgbm_params, save_bundle, time_split, write_report
 
 DROP = {"label", "timestamp", "TransactionID", "user_id"}
 
@@ -57,13 +57,17 @@ def main() -> None:
         results.append(r)
 
     with mlflow.start_run(run_name="fraud_lightgbm"):
-        params = dict(cfg["lightgbm"], subsample_freq=1,
-                      scale_pos_weight=(ytr == 0).sum() / max((ytr == 1).sum(), 1), verbose=-1)
+        params, rounds, val_frac = lgbm_params(cfg)
+        # Early stopping uses the end of the training period, never the test set.
+        fit, val = time_split(train, val_frac)
         model = lgb.LGBMClassifier(**params)
-        model.fit(Xtr, ytr)
+        model.fit(fit[features], fit["label"], eval_set=[(val[features], val["label"])],
+                  eval_metric="average_precision",
+                  callbacks=[lgb.early_stopping(rounds, verbose=False)])
         score = model.predict_proba(Xte)[:, 1]
         r = evaluate("lightgbm", yte.to_numpy(), score, amounts, cfg)
-        mlflow.log_params(params)
+        r["trees"] = int(model.best_iteration_)
+        mlflow.log_params({**params, "best_iteration": r["trees"]})
         mlflow.log_metrics({k: v for k, v in r.items() if isinstance(v, float)})
         results.append(r)
 

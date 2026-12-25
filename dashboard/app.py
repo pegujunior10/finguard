@@ -12,8 +12,12 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
+
+from finguard.config import load_config
+
+CURRENCY = load_config()["fraud"].get("currency", "")
 st.set_page_config(page_title="FinGuard", layout="wide")
-API = st.sidebar.text_input("API URL", "http://localhost:8000")
+API = st.sidebar.text_input("API URL", "http://127.0.0.1:8000")
 st.title("FinGuard risk dashboard")
 tab_fraud, tab_credit, tab_live, tab_drift = st.tabs(["Fraud models", "Credit & fairness", "Live alerts", "Drift"])
 
@@ -32,16 +36,16 @@ with tab_fraud:
         best = df.iloc[-1]
         c1, c2, c3 = st.columns(3)
         c1.metric("PR-AUC", f"{best['pr_auc']:.3f}")
-        c2.metric("Cost saved", f"₹{best['cost_saved']:,.0f}")
+        c2.metric("Cost saved", f"{best['cost_saved']:,.0f} {CURRENCY}")
         c3.metric("Decision threshold", f"{best['best_threshold']:.2f}")
-        st.dataframe(df.round(4), use_container_width=True)
+        st.dataframe(df.round(4), width="stretch")
 
 with tab_credit:
     rep = load("credit_results.json")
     if not rep:
         st.info("Run `python -m finguard.models.train_credit` first.")
     else:
-        st.dataframe(pd.DataFrame(rep["results"]).round(4), use_container_width=True)
+        st.dataframe(pd.DataFrame(rep["results"]).round(4), width="stretch")
         for col, f in rep["fairness"].items():
             st.subheader(f"Fairness by {col}")
             st.write(f"Demographic parity difference: **{f['demographic_parity_difference']:.3f}**, "

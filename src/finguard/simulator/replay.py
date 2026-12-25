@@ -16,7 +16,7 @@ from finguard.config import load_config
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--api", default="http://localhost:8000")
+    ap.add_argument("--api", default="http://127.0.0.1:8000")
     ap.add_argument("--rate", type=float, default=5, help="transactions per second")
     ap.add_argument("--limit", type=int, default=500)
     args = ap.parse_args()
